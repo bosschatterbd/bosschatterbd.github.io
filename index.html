@@ -27,6 +27,7 @@ button{margin-left:8px;padding:0 18px;border-radius:20px;border:0;background:#25
 <script>
 let name=localStorage.name||prompt("তোমার নাম লিখো")||"বন্ধু";
 localStorage.name=name;
+ msgs.innerHTML=localStorage.msgs||"";
 let client=mqtt.connect("wss://broker.hivemq.com:8884/mqtt");
 let topic="bosschatterbd/room1";
 client.on("connect",()=>client.subscribe(topic));
@@ -38,6 +39,7 @@ client.on("message",(t,p)=>{
  div.querySelector("small").textContent=d.name;
  div.querySelector("span").textContent=d.text;
  msgs.appendChild(div);
+localStorage.msgs=msgs.innerHTML;
  window.scrollTo(0,document.body.scrollHeight);
 });
 function send(){
