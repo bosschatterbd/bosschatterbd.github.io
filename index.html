@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boss Chatter</title>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<style>
+body{font-family:sans-serif;margin:0;background:#111;color:#fff}
+header{background:#075e54;padding:15px;font-size:22px;font-weight:bold}
+#msgs{padding:10px;padding-bottom:80px}
+.m{background:#222;margin:8px 0;padding:10px;border-radius:10px;max-width:80%}
+.me{background:#075e54;margin-left:auto}
+small{color:#9fd8cb;display:block}
+#bar{position:fixed;bottom:0;left:0;right:0;display:flex;background:#222;padding:8px}
+#txt{flex:1;padding:12px;border-radius:20px;border:0;font-size:16px}
+button{margin-left:8px;padding:0 18px;border-radius:20px;border:0;background:#25d366;font-weight:bold}
+</style>
+</head>
+<body>
+<header>Boss Chatter</header>
+<div id="msgs"></div>
+<div id="bar">
+<input id="txt" placeholder="মেসেজ লিখো">
+<button onclick="send()">পাঠাও</button>
+</div>
+<script>
+let name=localStorage.name||prompt("তোমার নাম লিখো")||"বন্ধু";
+localStorage.name=name;
+let client=mqtt.connect("wss://broker.hivemq.com:8884/mqtt");
+let topic="bosschatterbd/room1";
+client.on("connect",()=>client.subscribe(topic));
+client.on("message",(t,p)=>{
+ let d=JSON.parse(p.toString());
+ let div=document.createElement("div");
+ div.className="m"+(d.name==name?" me":"");
+ div.innerHTML="<small></small><span></span>";
+ div.querySelector("small").textContent=d.name;
+ div.querySelector("span").textContent=d.text;
+ msgs.appendChild(div);
+ window.scrollTo(0,document.body.scrollHeight);
+});
+function send(){
+ let text=txt.value.trim();
+ if(!text)return;
+ client.publish(topic,JSON.stringify({name,text}));
+ txt.value="";
+}
+txt.onkeydown=e=>{if(e.key=="Enter")send()};
+</script>
+</body>
+</html>
